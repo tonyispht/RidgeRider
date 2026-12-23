@@ -26,16 +26,6 @@ Primary 73/22, final drive 50/14, gears 34/12, 34/19, 29/22, 26/25 and 23/28, as
 The engine is a real TW200 exhaust recording. Each firing was cut out, sorted by revs and throttle, and rebuilt into loops that follow the bike's rpm.
 Settings can load your own exhaust recording, which follows the revs and stays in your browser.
 
-## Sound credits
-
-The TW200 exhaust recording was supplied by the project owner.
-
-The others are Creative Commons 0 (public domain) from Freesound:
-
-- Screams: 675811 and 675812 by craigsmith (USC Sunset Editorial archive)
-- Gasps: 344407 and 344417 by jawbutch, 509880 by slamaxu, 271245 by bertiehs
-- Breathing: 554307 by casiba842
-
 ## Editing
 
 Change the files in `src/`, then run `python3 src/build.py --bump` to rebuild `index.html` with the next version number. The version shows on the start screen and in settings.
