@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ridge Rider</title>
+<meta name="claude:search" content="Ridge Rider is an endless, procedurally generated motorcycle ride seen through the rider's eyes on a Yamaha TW200 dual sport. Bars, gloves and a working speedometer are in view, with real gearing, lean steering, suspension and a single-cylinder exhaust note. The trail crosses sea cliffs, plank bridges over clouds, a gorge, a fjord, golden larches and snow. A relaxing first-person riding simulator for phone, keyboard or gamepad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Italiana&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6ea;--dim:#fff6eabf;--sun:#ffc37a;--glass:#1b1512b8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b1512;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#start{position:fixed;inset:0;display:grid;align-content:end;justify-items:start;gap:14px;padding:max(28px,env(safe-area-inset-top)) max(clamp(22px,6vw,84px),env(safe-area-inset-right)) max(clamp(34px,8vh,84px),env(safe-area-inset-bottom)) max(clamp(22px,6vw,84px),env(safe-area-inset-left));background:linear-gradient(transparent 30%,#120c08b0);transition:opacity 1.6s}
+#start.off{opacity:0;pointer-events:none}
+h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shadow:0 2px 40px #0006}
+#start p{margin:0;max-width:34ch;font-size:18px;text-shadow:0 1px 12px #000a}
+#go{margin-top:8px;min-height:54px;padding:0 34px;border-radius:27px;background:var(--ink);color:#2a1a10;font-weight:600;font-size:17px;transition:background .3s}
+#go:hover{background:var(--sun)}#go[disabled]{background:#fff3;color:var(--ink);cursor:default}
+#title{position:fixed;left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));right:20px;bottom:calc(104px + env(safe-area-inset-bottom));font:400 clamp(30px,5.4vw,60px)/1.05 Italiana,Georgia,serif;text-shadow:0 1px 26px #000a;opacity:0;transform:translateY(8px);transition:opacity 1.8s,transform 2.4s;pointer-events:none}
+#title.on{opacity:1;transform:none}#title small{display:block;margin-top:6px;font:500 15px/1.4 Figtree,sans-serif;color:var(--dim)}
+#bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:30px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .7s}
+#bar button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+#bar button:hover,#bar button[aria-pressed=true]{background:#ffffff24}
+#bar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.quiet #bar,.quiet #panel{opacity:0;pointer-events:none}.quiet{cursor:none}
+#panel{position:fixed;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 120px);overflow:auto;padding:18px 20px 20px;border-radius:20px;background:#1b1512e8;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:opacity .4s}
+#panel label{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px;min-height:44px}
+#panel label.t{grid-template-columns:1fr 24px}
+#panel input[type=range]{width:100%;accent-color:var(--sun);height:28px}
+#panel input[type=checkbox]{width:22px;height:22px;accent-color:var(--sun)}
+#panel select{min-height:40px;border-radius:10px;border:1px solid #fff4;background:#2b221d;padding:0 10px;font-size:16px;width:100%}
+#panel .two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+#panel .b{width:100%;min-height:44px;margin-top:10px;border-radius:22px;border:1px solid #fff5;font-weight:500}#panel .b:hover{background:#fff2}
+#panel p{margin:12px 0 0;font-size:14px;color:var(--dim)}
+#hud{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;white-space:pre;text-shadow:0 1px 8px #000c;opacity:0;transition:opacity .6s}.on #hud{opacity:.92}
+.pad,#gear{display:none;position:fixed;z-index:1;user-select:none;-webkit-user-select:none;touch-action:none}.on.touch .pad{display:block}.pad b{position:absolute;font-size:13px;font-weight:600;color:var(--dim);text-shadow:0 1px 6px #000c;pointer-events:none}.pad i{display:block;pointer-events:none}
+#padS{left:max(14px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:min(168px,42vw);height:112px;border-radius:56px;background:#1b151240;border:1.5px solid #fff6ea55}#padS b{left:0;right:0;bottom:10px;text-align:center}#knob{position:absolute;left:50%;top:18px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:#fff6ea40;border:1.5px solid #fff6ea99}
+#padT{right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:84px;height:232px;border-radius:42px;background:#1b151240;border:1.5px solid #fff6ea55;overflow:hidden}#padT span{position:absolute;left:0;right:0}#padT .t{top:0;height:62%}#padT .k{bottom:0;height:38%;border-top:1.5px solid #fff6ea55}#padT i{height:100%;transform:scaleY(0)}#thrF{background:#ffc37a90;transform-origin:bottom}#brkF{background:#e0503c90;transform-origin:top}#padT b{left:0;right:0;text-align:center;top:43%}#padT b:last-child{top:74%}
+.on.touch.manual #gear{display:grid;gap:10px;right:calc(112px + env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom))}#gear button{width:56px;height:56px;border-radius:50%;background:#1b151270;border:1.5px solid #fff6ea66;font-size:28px;line-height:1}
+.touch #bar{bottom:auto;top:calc(48px + env(safe-area-inset-top))}.touch #title{bottom:auto;top:calc(118px + env(safe-area-inset-top))}.touch #panel{bottom:auto;top:calc(112px + env(safe-area-inset-top))}
+@media(max-width:420px){#bar button{width:42px;height:46px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A mountain trail seen from the saddle of a motorcycle"></canvas>
+<div id="title" aria-live="polite"></div>
+<div id="start">
+  <h1>Ridge Rider</h1>
+  <p id="msg">A TW200, a full tank, and a mountain trail with no end.</p>
+  <button id="go" disabled>Warming up</button>
+</div>
+<div id="hud"></div>
+<div id="padS" class="pad" aria-label="Steer: drag left or right"><i id="knob"></i><b>Steer</b></div>
+<div id="padT" class="pad" aria-label="Throttle: drag up. Brake: drag down"><span class="t"><i id="thrF"></i></span><span class="k"><i id="brkF"></i></span><b>Throttle</b><b>Brake</b></div>
+<div id="gear"><button id="gUp" aria-label="Shift up">+</button><button id="gDn" aria-label="Shift down">&minus;</button></div>
+<div id="bar" hidden>
+  <button id="bAuto" aria-label="Ride for me" aria-pressed="false" title="Ride for me (R)"><svg viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5l4-6h5l3 6M10 10.5l4 6M15 10.5l-1.5-4H11"/></svg></button>
+  <button id="bNext" aria-label="Next scene" title="Next scene (N)"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 2-3 6 7z"/><path d="M15 4h5v5M20 4l-5 5"/></svg></button>
+  <button id="bSun" aria-label="Jump to golden hour" title="Jump to the next sunrise or sunset (G)"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 5v4M4.5 9.5L7 12M19.5 9.5L17 12"/></svg></button>
+  <button id="bSnd" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+  <button id="bFull" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="bSet" aria-label="Settings" aria-expanded="false" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</div>
+<div id="panel" hidden>
+  <label for="oTime">Time of day<input id="oTime" type="range" min="0" max="1" step="0.001"></label>
+  <label class="t" for="oFlow">Let time pass<input id="oFlow" type="checkbox" checked></label>
+  <label class="t" for="oInv">Reverse look direction<input id="oInv" type="checkbox"></label>
+  <label for="oHelp">Steering help<select id="oHelp"><option value="full">Full</option><option value="some">Some</option><option value="none">None, can fall</option></select></label>
+  <label for="oGears">Gears<select id="oGears"><option value="auto">Automatic</option><option value="manual">Manual, 5 speed</option></select></label>
+  <label for="oCruise">Auto pace<input id="oCruise" type="range" min="8" max="50" step="1"></label>
+  <label for="oExp">Brightness<input id="oExp" type="range" min="0.5" max="1.7" step="0.01"></label>
+  <label for="oVol">Volume<input id="oVol" type="range" min="0" max="1" step="0.01"></label>
+  <label for="oEng">Engine sound<input id="oEng" type="range" min="0" max="1.6" step="0.01"></label>
+  <button class="b" id="mineOn">Use my own exhaust recording</button><input id="mineF" type="file" accept="audio/*,video/*" hidden>
+  <label for="oPitch" id="pitchRow" hidden>Pitch<input id="oPitch" type="range" min="0.4" max="2.5" step="0.01"></label>
+  <button class="b" id="mineOff" hidden>Go back to the built-in engine</button>
+  <p id="mineMsg"></p>
+  <label for="oQual">Quality<select id="oQual"><option value="auto">Automatic</option><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+  <div class="two">
+    <label class="t" for="oBloom">Bloom<input id="oBloom" type="checkbox"></label>
+    <label class="t" for="oDof">Soft foreground<input id="oDof" type="checkbox"></label>
+    <label class="t" for="oMb">Motion blur<input id="oMb" type="checkbox"></label>
+    <label class="t" for="oRays">Sun rays<input id="oRays" type="checkbox"></label>
+    <label class="t" for="oGrain">Film grain<input id="oGrain" type="checkbox"></label>
+    <label class="t" for="oMusic">Music<input id="oMusic" type="checkbox"></label>
+  </div>
+  <button class="b" id="oNew">Generate a new trail</button>
+  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, R ride for me, N next scene, G golden hour, H hide. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
+</div>
+<!--CODE-->
+<script>
+addEventListener('error',e=>{if(!window.highline){document.getElementById('msg').textContent='This could not start here. It needs a browser with WebGL 2.';document.getElementById('go').textContent='Not available'}},true);
+</script>
+</body>
+</html>
