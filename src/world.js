@@ -84,7 +84,14 @@ function World(seed) {
       rock: 0x6e7076, dirt: 0xb9bcc2, grass: 0x8a8a60, tree: 0x2c4038, flower: 0xffffff,
       g: .04, shrub: 0, trees: .03, rocks: .8, peb: .35, forest: 0, snow: 1, far: 1, farSea: 0,
       haze: .00022, mist: .6, mTop: -95, cover: .34, over: 0, tint: [.97, 1, 1.04] },
+    { key: 'woods', name: 'Deep woods singletrack', len: 900, hw: .46, rough: .32, blocky: .12, vista: 0, woods: 1,
+      L: [[.6, .12, 0], [1.8, .5, 0], [4.5, 1.7, 0], [11, 5, 0], [27, 14, 0], [80, 42, 14], [220, 95, 40], [500, 130, 80], [1200, 120, 140], [2800, 140, 200]],
+      R: [[.6, -.1, 0], [1.8, -.55, 0], [4.5, -2.1, 0], [11, -6.2, 0], [27, -16, 0], [80, -46, 12], [220, -80, 30], [500, -40, 90], [1200, 40, 180], [2800, 100, 260]],
+      rock: 0x6f7368, dirt: 0x5f4a38, grass: 0x4a5a2c, tree: 0x24401f, flower: 0xe9e4d2,
+      g: .5, shrub: .12, trees: 1, rocks: .9, peb: .5, forest: 1.4, snow: 0, far: 1, farSea: 0,
+      haze: .0016, mist: .5, mTop: 6, cover: .5, over: .22, tint: [.93, 1.03, .96] },
   ];
+  const WOODS = 7, SPAN = 6000;
   const COL = BIOMES.map(b => ({ rock: hex(b.rock), dirt: hex(b.dirt), grass: hex(b.grass), tree: hex(b.tree), flower: hex(b.flower) }));
 
   /* Zones: an endless shuffled list of scenes, each with its own length and bridges */
@@ -106,20 +113,23 @@ function World(seed) {
     if (B.key === 'gorge') { put(.2, 17, 2); put(.46, 24, 2); put(.76, 19, 2); }
     if (B.key === 'fjord') put(.55, 9, 1);
     if (B.key === 'larch') put(.5, 10, 2);
-    if (B.key === 'coast') for (const f of [.24, .5, .78]) z.decks.push({ s: a0 + L * f, len: 17, id: i * 10 + z.decks.length });
+    if (B.key === 'coast') for (const f of [.2, .42]) z.decks.push({ s: a0 + L * f, len: 17, id: i * 10 + z.decks.length });
+    const FS = { coast: 1, ridge: -1, larch: 1 }[B.key]; if (FS && (i < 2 || hash(i, 4, 21) < .72)) { let q = a0 + L * (B.key === 'coast' ? .62 : B.key === 'larch' ? .7 : .55); while (z.bridges.some(b => q > b.s0 - 85 && q < b.s1 + 20)) q += 9; if (q < z.s1 - 100) z.fork = { s: q, side: FS, k: i % 10, back: z.s1 + 9, id: i }; }
     zones.push(z);
   }
+  const wood = {}, woodsZone = s => { const k = Math.floor((-s - SPAN) / SPAN); return wood[k] ||= (() => { const s0 = -SPAN * (k + 2), z = { i: -k - 1, b: WOODS, s0, s1: s0 + SPAN, bridges: [], decks: [], start: s0 + 1500, end: s0 + 1500 + 780 + 300 * hash(k, 2, 8) }; for (let j = 0; j < 3; j++) { const c = z.start + (z.end - z.start) * (.22 + j * .27) + 30 * hash(k, j, 9); z.bridges.push({ s0: c - 4 - 2 * j, s1: c + 4 + 2 * j, type: 3, id: 'w' + k + j }); } return z; })(); };
   const zoneAt = s => {
+    if (s < -SPAN) return woodsZone(s);
     while (!zones.length || zones[zones.length - 1].s1 < s + 10) addZone();
     let i = zones.length - 1; while (i > 0 && zones[i].s0 > s) i--; return zones[i];
   };
   const pair = (s, w) => {                        // which two scenes meet here, and how far across
-    zoneAt(s + w + 10); const z = zoneAt(s);
+    if (s < -SPAN) return [WOODS, WOODS, 0]; zoneAt(s + w + 10); const z = zoneAt(s);
     if (s - z.s0 < w && z.i > 0) return [zones[z.i - 1].b, z.b, ss(-w, w, s - z.s0)];
     if (z.s1 - s < w) return [z.b, zones[z.i + 1].b, ss(-w, w, s - z.s1)];
     return [z.b, z.b, 0];
   };
-  const gate = s => { zoneAt(s + 60); const z = zoneAt(s); const d = Math.min(z.i ? s - z.s0 : 1e4, z.s1 - s); return Math.exp(-d * d / 230); };
+  const gate = s => { if (s < -SPAN) return 0; zoneAt(s + 60); const z = zoneAt(s); const d = Math.min(z.i ? s - z.s0 : 1e4, z.s1 - s); return Math.exp(-d * d / 230); };
   const Xr = s => 27 * n2(s / 97, 3.7) + 4.8 * n2(s / 36, 9.2);
   const Yr = s => 15 * n2(s / 118, 21.3) + 2.2 * n2(s / 29, 5.1);
   const bridgeAt = s => { for (const b of zoneAt(s).bridges) if (s > b.s0 - 1.5 && s < b.s1 + 1.5) return b; return null; };
@@ -131,22 +141,25 @@ function World(seed) {
   const deckAt = s => { for (const d of zoneAt(s).decks) { const k = Math.abs(s - d.s) / (d.len / 2); if (k < 1.3) return 1 - ss(.75, 1.25, k); } return 0; };
 
   const CO = BIOMES[1];
+  const forkAt = s => { const f = zoneAt(s).fork; return f && s > f.s - 14 && s < f.s + 80 ? f : null; };
+  const spur = (f, s) => 1.2 + 11.5 * ss(f.s - 2, f.s + 46, s);      // how far out the turn-off runs
+  const BENCH = [[1.2, .02], [4.5, .12], [9, .3], [15, 1.4], [27, 9]];
   const GL = [[.5, 1.1], [1.2, 4], [2.6, 9], [6, 16], [18, 22]];
   function row(s) {                               // everything that depends only on s
-    const [a, b, w] = pair(s, 26), [fa, fb, fw] = pair(s, 58), A = BIOMES[a], B = BIOMES[b], FA = BIOMES[fa], FB = BIOMES[fb], g = gate(s), z0 = zoneAt(s), cs = z0.i && zones[z0.i - 1].b === 1 ? 1 - ss(60, 330, s - z0.s0) : z0.b === 1 && z0.i > 0 ? ss(0, 60, s - z0.s0) : z0.b === 1 ? 1 : 0;
+    const [a, b, w] = pair(s, 26), [fa, fb, fw] = pair(s, 58), A = BIOMES[a], B = BIOMES[b], FA = BIOMES[fa], FB = BIOMES[fb], g = gate(s), z0 = zoneAt(s), fk = forkAt(s), fw2 = fk ? ss(fk.s - 14, fk.s + 6, s) * (1 - ss(fk.s + 60, fk.s + 79, s)) : 0, cs = z0.i < 0 ? 0 : z0.i && zones[z0.i - 1].b === 1 ? 1 - ss(60, 330, s - z0.s0) : z0.b === 1 && z0.i > 0 ? ss(0, 60, s - z0.s0) : z0.b === 1 ? 1 : 0;
     const side = k => {
       const t = [0], h = [0], m = [0];
       for (let i = 0; i < K; i++) {
         const near = i < 5, sea = !near && k === 'L' && cs > 0, p = near ? A[k][i] : sea ? CO.L[i] : FA[k][i], q = near ? B[k][i] : sea ? lerp3(FB[k][i], FA[k][i], 1 - fw) : FB[k][i], u = near ? w : sea ? 1 - cs : fw;
         let T = mix(p[0], q[0], u), H = mix(p[1], q[1], u);
-        if (near) { T = mix(T, GL[i][0], g * .9); H = mix(H, GL[i][1], g * .9); }
+        if (near) { T = mix(T, GL[i][0], g * .9); H = mix(H, GL[i][1], g * .9); if (fk && (k === 'L' ? -1 : 1) === fk.side) { T = mix(T, BENCH[i][0], fw2); H = mix(H, BENCH[i][1], fw2); } }
         t.push(T); h.push(H); m.push(mix(p[2], q[2], u));
       }
       return { t, h, m };
     };
     const br = bridgeAt(s), n = br ? ss(br.s0 - .4, br.s0 + 1.5, s) * (1 - ss(br.s1 - 1.5, br.s1 + .4, s)) : 0;
     const fj = (FA.falls ? 1 - fw : 0) + (FB.falls ? fw : 0), go = (FA.key === 'gorge' ? 1 - fw : 0) + (FB.key === 'gorge' ? fw : 0);
-    return { s, X: X(s), Y: Y(s), L: side('L'), R: side('R'), hw: mix(A.hw, B.hw, w), deck: deckAt(s), rough: mix(A.rough, B.rough, w), blocky: mix(A.blocky, B.blocky, w) + g,
+    return { s, X: X(s), Y: Y(s), L: side('L'), R: side('R'), hw: mix(A.hw, B.hw, w) * (s > 0 ? mix(1, .76, ss(500, 7000, s)) : 1), fk: fw2, fs: fk ? fk.side : 0, fo: fk ? spur(fk, s) : 0, woods: a === WOODS ? 1 : 0, deck: deckAt(s), rough: mix(A.rough, B.rough, w), blocky: mix(A.blocky, B.blocky, w) + g,
       n, nt: br ? br.type : 0, fj, go, a, b, w, fa, fb, fw,
       wob: .28 * n2(s * .55, 1.3) + .16 * n2(s * 1.9, 4.4) };
   }
@@ -160,10 +173,10 @@ function World(seed) {
       t = hw + S.t[i] + (S.t[i + 1] - S.t[i]) * f; h = S.h[i] + (S.h[i + 1] - S.h[i]) * f; am = S.m[i] + (S.m[i + 1] - S.m[i]) * f;
     }
     if (R.n > 0) {                                // the ground falls away under a bridge
-      if (R.nt === 1) h -= 19 * R.n * (1 - ss(5, 7.6, v)); else h -= (4.5 * R.n) * (side < 0 ? 1 - ss(0, 1.1, v) : 1 - ss(3, 5.5, v));
+      if (R.nt === 3) h -= 3.2 * R.n * (1 - ss(4, 6, v)); else if (R.nt === 1) h -= 19 * R.n * (1 - ss(5, 7.6, v)); else h -= (4.5 * R.n) * (side < 0 ? 1 - ss(0, 1.1, v) : 1 - ss(3, 5.5, v));
     }
     let x = R.X + side * t, y = mix(R.Y, 0, ss(10, 90, t)) + h, z = -s;
-    const e = ss(0, 1.2, v) * R.rough;
+    const e = ss(0, 1.2, v) * R.rough * (R.fk && side === R.fs ? 1 - .9 * R.fk * (1 - ss(16, 26, t)) : 1);
     if (e > 0) {
       const q = ss(4, 40, t), far = ss(60, 200, t);
       y += e * (Math.min(.55, .1 + t * .06) * fbm(x * .42, z * .42, 3) + (1 - far) * (.8 + q * 7) * fbm(x * .045 + 5, z * .045, 4));
@@ -179,8 +192,12 @@ function World(seed) {
     }
     o[0] = x; o[1] = y; o[2] = z; o[3] = t; return o;
   }
+  function terr(s, e, q = row(s)) {               // ground height beside the tread, without the fine relief
+    const S = e < 0 ? q.L : q.R, w = q.hw + (e < 0 ? q.deck * 2.6 : 0), t = Math.abs(e) - w; if (t <= 0) return q.Y; let i = 0; while (i < K - 1 && S.t[i + 1] < t) i++; const f = clamp((t - S.t[i]) / (S.t[i + 1] - S.t[i]), 0, 1);
+    return mix(q.Y, 0, ss(10, 90, w + t)) + mix(S.h[i], S.h[i + 1], f);
+  }
   function lerp3(a, b, t) { return [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
-  return { K, hash, n2, fbm, mix, clamp, ss, BIOMES, COL, zones, zoneAt, pair, gate, X, Y, bridgeAt, deckAt, row, surf, river, lerp3 };
+  return { WOODS, SPAN, forkAt, spur, terr, woodsZone, K, hash, n2, fbm, mix, clamp, ss, BIOMES, COL, zones, zoneAt, pair, gate, X, Y, bridgeAt, deckAt, row, surf, river, lerp3 };
 }
 
 /* ---------- worker side ---------- */
@@ -216,7 +233,7 @@ if (typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined' 
           const k = level === 0 ? 3 : 1, a2 = at(r, c - k), b2 = at(r, c + k), rr = Math.max(-1, r - k), r2 = Math.min(nr, r + k), d2 = at(rr, c), e2 = at(r2, c);
           const mx = (pos[a2] + pos[b2] + pos[d2] + pos[e2]) / 4 - pos[p], my = (pos[a2 + 1] + pos[b2 + 1] + pos[d2 + 1] + pos[e2 + 1]) / 4 - pos[p + 1], mz = (pos[a2 + 2] + pos[b2 + 2] + pos[d2 + 2] + pos[e2 + 2]) / 4 - pos[p + 2];
           const span = Math.hypot(pos[b2] - pos[a2], pos[b2 + 1] - pos[a2 + 1]) + .5, cav = (mx * nx + my * ny + mz * nz) / span;
-          M[i * 2] = U[c]; M[i * 2 + 1] = W.clamp(1 - cav * 5, .22, 1.12);
+          { let a = U[c]; if (q.fk > .02 && level < 3 && (a < 0 ? -1 : 1) === q.fs) { const d = Math.abs(tt[(r + 1) * C + c] - q.fo) / .85; if (d < Math.abs(a)) a = Math.sign(a) * Math.max(.2, d); } M[i * 2] = a; } M[i * 2 + 1] = W.clamp(1 - cav * 5, .22, 1.12);
           c0.set([enc(rk[0]), enc(rk[1]), enc(rk[2]), g * 255], i * 4); c1.set([enc(dt[0]), enc(dt[1]), enc(dt[2]), sn * 255], i * 4); c2.set([enc(gr[0]), enc(gr[1]), enc(gr[2]), fo * 255], i * 4);
         }
       }
@@ -242,21 +259,28 @@ if (typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined' 
       o[6] = tt[(r + 1) * C + lo]; return o;
     };
     const add = (k, x, y, z, sc, rot, tint, nx, nz, c) => { const b = inst[k] || (inst[k] = { p: [], q: [], c: [] }); b.p.push(x, y, z, sc); b.q.push(rot, tint, nx, nz); b.c.push(c[0], c[1], c[2]); };
-    const o = [0, 0, 0, 0, 0, 0, 0], cell = 24;
+    const o = [0, 0, 0, 0, 0, 0, 0], cell = 24, onSpur = (s, d, t, m) => { const f = W.forkAt(s); return f && d === f.side && s > f.s - 8 && Math.abs(t - W.spur(f, s)) < m; };
     if (level < 2) for (let cs = s0; cs < s0 + sp.len; cs += cell) {
       let n = 0; const id = cs / cell, rnd = () => W.hash(id, n++, 991);
       const [a, b, w] = W.pair(cs + 12, 26), A = W.BIOMES[a], B = W.BIOMES[b], g = W.gate(cs + 12), pick = () => rnd() < w ? b : a, mx = k => W.mix(A[k], B[k], w);
       const bridge = s => { const z = W.bridgeAt(s); return z && s > z.s0 - .5 && s < z.s1 + .5; };
       const put = (cnt, f) => { for (let i = 0; i < cnt; i++) f(cs + rnd() * cell, rnd() < .5 ? -1 : 1, rnd()); };
-      put(1.6 * mx('trees') * 16 * (1 - g), (s, d, r) => {          // conifers near the trail
-        const u = d * (2.6 + r * 3.3); samp(u, s, o); const k = pick(), h = 3.5 + rnd() * rnd() * 11; if (o[4] < .45 || o[6] < mx('hw') + 1.7 + h * .22 || W.n2(s * .06, u) < -.25) return;
+      if (A.woods) {                                // big firs, ferns, saplings
+        put(level ? 95 : 118, (s, d, r) => { const u = d * (1.5 + Math.pow(r, .85) * 4.4); samp(u, s, o); const t = o[6] - .46, h = 17 + rnd() * 13; if (o[4] < .35 || t < 1.15 + rnd() * .9 || bridge(s) && t < 4) return; const c = W.lerp3(W.COL[7].tree, W.COL[0].tree, rnd() * .7);
+          add(!level && t < 19 ? 'fir' : 'ftree', o[0], o[1] - .3, o[2], h, rnd() * 6.28, .7 + rnd() * .5, 0, 0, c); });
+        if (!level) put(330 * (.4 + .6 * Q), (s, d, r) => { const u = d * (1.25 + r * r * 3.1); if (W.n2(s * .16, u * .9 + 11) < -.35 || bridge(s) && Math.abs(u) < 2.5) return; samp(u, s, o); if (o[4] < .5 || o[6] < .95) return; const k = .7 + rnd() * .6; add('fern', o[0], o[1] - .03, o[2], .45 + rnd() * .55, rnd() * 6.28, k, o[3] * .7, o[5] * .7, [.085, .17, .035]); });
+      }
+      const fkz = W.forkAt(cs + 12); if (fkz) put(level ? 60 : 110, (s, d, r) => { // the dark mouth of the woods at the end of a turn-off
+        if (d !== fkz.side || s < fkz.s + 16 || s > fkz.s + 79) return; const u = d * (1.8 + r * 3.9); samp(u, s, o); const t = o[6]; if (t < 5.5 - 2.5 * W.ss(fkz.s + 40, fkz.s + 60, s) + 2 || onSpur(s, d, t, 1.9)) return; add(level ? 'ftree' : 'fir', o[0], o[1] - .3, o[2], 13 + rnd() * 11, rnd() * 6.28, .65 + rnd() * .5, 0, 0, W.COL[0].tree); });
+      if (!A.woods) put(1.6 * mx('trees') * 16 * (1 - g), (s, d, r) => {          // conifers near the trail
+        const u = d * (2.6 + r * 3.3); samp(u, s, o); const k = pick(), h = 3.5 + rnd() * rnd() * 11; if (o[4] < .45 || o[6] < mx('hw') + 1.7 + h * .22 || onSpur(s, d, o[6], 3) || W.n2(s * .06, u) < -.25) return;
         add('tree', o[0], o[1] - .25, o[2], h, rnd() * 6.28, .75 + rnd() * .5, 0, 0, k === 5 && rnd() < .3 ? W.COL[0].tree : W.COL[k].tree); });
       put(105 * mx('rocks') + 90 * g, (s, d, r) => {
-        const u = d * (1.05 + Math.pow(r, 1.4) * 4.6), big = rnd(), sc = .1 + Math.pow(big, 5) * (1.5 + Math.abs(u) * .35); samp(u, s, o); const room = o[6] - mx('hw') - W.deckAt(s) * 2.6; if (o[4] < .3 || bridge(s) && Math.abs(u) < 2.5 || sc > .1 + room * .55) return;
+        const u = d * (1.05 + Math.pow(r, 1.4) * 4.6), big = rnd(), sc = .1 + Math.pow(big, 5) * (1.5 + Math.abs(u) * .35); samp(u, s, o); const room = o[6] - mx('hw') - W.deckAt(s) * 2.6; if (o[4] < .3 || bridge(s) && Math.abs(u) < 2.5 || sc > .1 + room * .55 || sc > .09 && onSpur(s, d, o[6], 1.2 + sc)) return;
         if (level && sc < .45) return; const k = pick();
         add('rock' + (rnd() * 3 | 0), o[0], o[1] + sc * .12, o[2], sc, rnd() * 6.28, .8 + rnd() * .5, o[3] * .8, o[5] * .8, W.lerp3(W.COL[k].rock, [.3, .3, .29], .25)); });
       put(46 * mx('shrub'), (s, d, r) => {
-        const u = d * (1.35 + r * 3.8); samp(u, s, o); const k = pick(), sc = .35 + rnd() * .75; if (o[4] < .35 || sc > o[6] - mx('hw') - W.deckAt(s) * 2.6 + .12 || bridge(s) && Math.abs(u) < 3 || W.n2(s * .13, u * .8 + 40) < -.1) return;
+        const u = d * (1.35 + r * 3.8); samp(u, s, o); const k = pick(), sc = .35 + rnd() * .75; if (o[4] < .35 || sc > o[6] - mx('hw') - W.deckAt(s) * 2.6 + .12 || onSpur(s, d, o[6], 1.6) || bridge(s) && Math.abs(u) < 3 || W.n2(s * .13, u * .8 + 40) < -.1) return;
         const gr = W.COL[k].grass, v = .5 + rnd() * .35; add('shrub', o[0], o[1] + sc * .15, o[2], sc, rnd() * 6.28, .8 + rnd() * .4, o[3] * .7, o[5] * .7, [gr[0] * v, gr[1] * (v + .12), gr[2] * v]); });
       if (level) continue;
       put(300 * mx('peb') + 60, (s, d, r) => {
@@ -264,7 +288,7 @@ if (typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined' 
         add('peb', o[0], o[1] + sc * .2, o[2], sc, rnd() * 6.28, .7 + rnd() * .75, o[3], o[5], W.lerp3(W.COL[k].dirt, W.COL[k].rock, .3 + rnd() * .6)); });
       put(4900 * Q * mx('g') * (1 - .5 * g), (s, d, r) => {
         const u = d * (.88 + Math.pow(r, 1.15) * 3.6), pt = W.n2(s * .28 + u * 1.7, u * 2.1 + 3) + .6 * W.n2(s * 1.1, u * 5); if (pt < -.18 - mx('g') * .3 || bridge(s) && Math.abs(u) < 2.4) return;
-        samp(u, s, o); if (o[4] < .52) return; const k = pick(), c = W.COL[k].grass, y = rnd(), dry = y * y * .75, sc = (.14 + rnd() * .2) * (.75 + .5 * W.clamp(pt + .5, 0, 1.3)) * Math.min(1, .45 + (Math.abs(u) - .88) * 1.2);
+        samp(u, s, o); if (o[4] < .52 || onSpur(s, d, o[6], .8)) return; const k = pick(), c = W.COL[k].grass, y = rnd(), dry = y * y * .75, sc = (.14 + rnd() * .2) * (.75 + .5 * W.clamp(pt + .5, 0, 1.3)) * Math.min(1, .45 + (Math.abs(u) - .88) * 1.2);
         add('grass', o[0], o[1] - .02, o[2], sc, rnd() * 6.28, .7 + rnd() * .55, o[3], o[5], W.lerp3(c, [.36, .25, .085], dry)); });
       put(80 * mx('g') + 8, (s, d, r) => {
         const u = d * (1.08 + r * 2.4); if (W.n2(s * .16, u * .5 + 90) < .12 || bridge(s)) return; samp(u, s, o); if (o[4] < .62) return; const k = pick();

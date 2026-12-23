@@ -1,7 +1,9 @@
 # Ridge Rider
 
 An endless, procedurally generated mountain trail, ridden from the saddle of a Yamaha TW200.
-Everything is drawn by code: no models, photos or sound files.
+Everything you see is drawn by code: no models or photos. It is meant to be tense: there is no steering help by default, so you can ride off the edge, and it keeps count of your miles and falls.
+
+Watch for the wooden **Deep Woods** signs. They mark turn-offs onto narrow forest singletrack that loops back to the ridge.
 
 **Play:** open `index.html`. It is one self-contained file.
 
@@ -21,8 +23,17 @@ N next scene, G golden hour, M sound, F fullscreen, H hide the controls.
 ## The bike
 
 Primary 73/22, final drive 50/14, gears 34/12, 34/19, 29/22, 26/25 and 23/28, as in the Yamaha manual.
-The exhaust note is synthesised in `src/bike.js` for a 196 cc four-stroke single.
+The engine blends a recording of a Yamaha Ténéré 250, a similar air-cooled single, with an exhaust model in `src/bike.js`.
 Settings can load your own exhaust recording, which follows the revs and stays in your browser.
+
+## Sound credits
+
+All recordings are Creative Commons 0 (public domain) from Freesound:
+
+- Screams: 675811 and 675812 by craigsmith (USC Sunset Editorial archive)
+- Gasps: 344407 and 344417 by jawbutch, 509880 by slamaxu, 271245 by bertiehs
+- Breathing: 554307 by casiba842
+- Yamaha Ténéré 250: 510230 and 510231 by Singular_Estudio
 
 ## Editing
 
