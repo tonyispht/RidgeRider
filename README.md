@@ -7,6 +7,8 @@ Watch for the wooden **Deep Woods** signs. They mark turn-offs onto narrow fores
 
 Plank kickers sit on the straighter stretches of trail. In the air, throttle lifts the front wheel and brake drops it. Your longest jump is kept.
 
+You can turn around anywhere there is room and ride back the way you came. Stopped with the brake held, you walk the bike backwards, which helps in tight spots.
+
 ## The city
 
 Pick **Ride the city** on the start screen, press C, use the button in settings, or follow a **City Streets** sign off the trail. It never ends either: steep streets, traffic with working lights, curbs and curb cuts, stairs, ramps over parked cars, construction lots, parks with dirt mounds, parking lots, four-level garages you can ride to the roof, and shops you can enter through the glass. Puddles mirror the street, ripple and splash, and have less grip.
@@ -28,7 +30,7 @@ The gear icon (or Esc) opens settings and pauses the ride. It also holds Ride fo
 
 ## View modes
 
-Normal, Ghost, Neon, Sepia film, Psychedelic, Black and white, Comic book, Night vision, Thermal and Retro pixels. Pick one in settings, or press V (X / Square on a gamepad) to cycle. Ghost lights up only what is moving, so the world goes dark when you stop. The game also cuts to it when you fall, unless you turn that off.
+Normal, Ghost, Neon, Sepia film, Psychedelic, Black and white, Comic book, Night vision, Thermal and Retro pixels. Pick one in settings, or press V (X / Square on a gamepad) to cycle. Ghost lights up only what is moving, so the world goes dark when you stop. A switch in settings can also cut to it when you fall (off to start with).
 
 ## The bike
 
