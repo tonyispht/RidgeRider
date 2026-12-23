@@ -14,7 +14,7 @@ three = three[:m.start()] + 'return{' + names + '}'
 code = ('<script id="world">\n' + read('world.js') + '</script>\n<script>\n' + read('shaders.js') + '</script>\n'
         + '<script>/* three.js r160, MIT licence, copyright three.js authors */const T=(()=>{' + three + '})();</script>\n'
         + '<script>const VERSION=' + json.dumps(version) + ',AUDIO=' + json.dumps({p.stem: base64.b64encode(p.read_bytes()).decode() for p in sorted((here / 'audio').glob('*.mp3'))}) + '</script>\n'
-        + '<script type="module">\n' + read('bike.js') + '\n' + read('main.js') + '</script>')
+        + '<script type="module">\n' + read('bike.js') + '\n' + read('main.js').replace('/*CITY*/', read('city.js')) + '</script>')
 assert code.lower().count('</script>') == 5
 (here.parent / 'index.html').write_text(read('index.html').replace('{{VERSION}}', version).replace('{{DATE}}', date).replace('<!--CODE-->', code))
 (here.parent / 'version.txt').write_text(version + '\n')

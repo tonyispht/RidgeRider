@@ -6,9 +6,14 @@ TW.pull = rpm => { const t = TW.torque; for (let i = 1; i < t.length; i++) if (r
 /* ---------- riding ---------- */
 const ride = { x: 0, z: 0, yaw: 0, v: 0, k: 0, lean: 0, rpm: 1400, gear: 0, thr: 0, brk: 0, steer: 0, cut: 0, still: 0, y: 0, vy: 0, pit: 0, vp: 0, air: 0, slip: 0, scrape: 0, fall: 0, odo: 0, trip: 0, load: 0, acc: 0, bump: 0, slope: 0, e: 0 };
 const pathYaw = s => Math.atan((W.X(s + .6) - W.X(s - .6)) / 1.2);
-function placeRider(s) { Object.assign(ride, { x: W.X(s), z: -s, yaw: pathYaw(s), v: 0, k: 0, lean: 0, rpm: TW.idle, gear: 0, y: W.Y(s), vy: 0, pit: 0, vp: 0, air: 0, fall: 0, dead: 0, hits: 0, tree: false, thr: 0, slip: 0, g0: undefined }); }
+function placeRider(s) { Object.assign(ride, { x: W.X(s), z: -s, yaw: pathYaw(s), v: 0, k: 0, lean: 0, rpm: TW.idle, gear: 0, y: W.Y(s), vy: 0, pit: 0, vp: 0, air: 0, fall: 0, dead: 0, hits: 0, tree: false, thr: 0, slip: 0, g0: undefined, gf0: undefined, fly: null }); }
+function kicks(z) { // where a zone runs straight for long enough to land, somebody has built a jump
+  if (z.kicks) return z.kicks; const L = z.kicks = [], from = z.start !== undefined ? z.start + 70 : Math.max(z.s0, 40) + 45, to = (z.end ?? z.s1) - 60; for (let q = from; q < to;) { const y0 = pathYaw(q), f = z.fork; let ok = !(f && q > f.s - 75 && q < f.s + 90) && !W.deckAt(q) && !W.deckAt(q + 10) && W.Y(q + 5) - W.Y(q - 1) < .75; for (let t = -14; ok && t <= 30; t += 2) if (W.bridgeAt(q + t) || t >= -4 && t < 22 && Math.abs(pathYaw(q + t) - y0) > (z.woods0 || z.i < 0 ? .16 : .13)) ok = false; if (!ok) { q += 5; continue; }
+    const n = L.length, r = W.hash(z.i, n, 91); L.push({ s: q + 2, s0: q, len: 3.5 + r * .7, H: z.i < 0 ? .46 + r * .16 : .5 + r * .28, hw: z.i < 0 ? .46 : .78, id: z.i * 50 + n }); q += 120 + 110 * W.hash(z.i, n, 92); } return L; }
+const kickY = (s, e) => { for (const k of kicks(W.zoneAt(s))) if (s >= k.s0 && s < k.s0 + k.len && Math.abs(e) < k.hw + .1) return k.H * Math.pow((s - k.s0) / k.len, 1.4) + .05; return 0; };
 function ground(s, e) { // height under a tyre: trail, stones, plank rattle
   const b = W.bridgeAt(s); if (b && s > b.s0 && s < b.s1) return W.Y(s) + .08 + (b.type === 2 ? .007 * Math.sin(s * 16.32) : .003 * Math.sin(s * 5.5));
+  const kk = kickY(s, e); if (kk) return W.Y(s) + kk;
   return (Math.abs(e) > 1 ? W.terr(s, e) : W.Y(s)) + .034 * W.n2(s * 1.4, e * 1.6) + .016 * W.n2(s * 4.3, e * 3 + 9) + .03 * W.n2(s * .5, 40 + e) * ss(1, 2.4, Math.abs(e));
 }
 function rideStep(dt, inp, set) { // inp: throttle, brake, steer -1..1; set: help 0..1, auto, manual, cruise m/s
@@ -28,6 +33,18 @@ function rideStep(dt, inp, set) { // inp: throttle, brake, steer -1..1; set: hel
   const dk = clamp(want - r.k, -dt * (.16 + 6 / (4 + r.v * r.v)) * 1.5, dt * (.16 + 6 / (4 + r.v * r.v)) * 1.5); if (!r.air) r.k += dk; const lk = clamp(Math.atan(r.v * r.v * r.k / 9.81), -.75, .75); r.dl = (lk - r.lean) / Math.max(dt, .001); r.lean += (lk - r.lean) * Math.min(1, dt * 10);
   if (!r.air) r.yaw = clamp(r.yaw + r.v * r.k * dt, pY - 1.25, pY + 1.25);
   /* gearbox and engine */
+  const F = motor(dt, set, (r.air ? .02 : on ? .6 : .66) * TW.mass * 9.81 * .66);
+  const slope = r.slope = Math.atan((W.Y(s + .7) - W.Y(s - .7)) / 1.4 * Math.cos(pY)), soft0 = q.woods || q.fk > .3 ? .12 : 1, drag = .37 * r.v * r.v + (r.v > .05 ? 62 + Math.min(rough, 1.5) * 420 * soft0 + Math.abs(r.lean) * 60 : 0), stop = r.air ? 0 : r.brk * .72 * TW.mass * 9.81;
+  let a = (F - drag - TW.mass * 9.81 * Math.sin(slope) * (r.air ? 0 : 1)) / TW.mass; if (r.v < .3 && r.thr < .04) a = 0, r.v *= Math.exp(-dt * 6); a -= r.v > .05 ? stop / TW.mass : 0; r.v = Math.max(0, r.v + a * dt); r.acc += (a - r.acc) * Math.min(1, dt * 10);
+  const ds = r.v * dt; r.x += Math.sin(r.yaw) * ds; r.z -= Math.cos(r.yaw) * ds; r.odo += ds / 1609.34; r.trip += ds / 1609.34;
+  /* edges: rock wall, fence, or a long way down */
+  const s2 = -r.z, X2 = W.X(s2), c = Math.cos(pathYaw(s2)), e2 = (r.x - X2) * c, L = e2 < 0, out = L ? -e2 - hwL : e2 - hwR, drop = on || (L ? q.L : q.R).h[3] < -1, soft = set.auto || set.help > 0 || !drop || L && q.deck > .3, lip = on ? 0 : q.woods ? 2.4 : .32 + 16 * q.fk * ((L ? -1 : 1) === q.fs ? 1 : 0); r.scrape = Math.max(0, r.scrape - dt * 3);
+  if (soft && out > lip) { r.x -= (L ? -1 : 1) * (out - lip) / c; const into = (r.yaw - pY) * (L ? -1 : 1); if (into > 0) { r.yaw -= (L ? -1 : 1) * into * Math.min(1, dt * 9); r.v *= Math.exp(-dt * (.5 + into * 3.5)); r.k *= Math.exp(-dt * 6); r.scrape = Math.min(1, r.scrape + dt * 9 * Math.min(1, r.v / 5)); } }
+  else if (!soft && out > (on ? .38 : q.woods ? 2.6 : .7)) crash(L ? -1 : 1, on && br.type !== 3 ? 2.2 : q.woods || on ? 1.5 : 3.6);
+  settle(dt, ground(s2 + .66, e2), ground(s2 - .66, e2), slope, set);
+}
+function motor(dt, set, hi) { // gearbox, clutch and engine; hi = the most the back tyre can put down
+  const r = ride;
   const ratio = g => TW.primary * TW.final * TW.gears[g - 1], rw = g => r.v / TW.wheel * 9.5493 * ratio(g); r.cut = Math.max(0, r.cut - dt); let F = 0;
   if (r.gear === 0) { r.rpm += (TW.idle + r.thr * 5200 - r.rpm) * Math.min(1, dt * 5); if (r.thr > .06 && !set.manual || r.v > 1.5 && !set.manual) shift(1); r.load = r.thr * .5; }
   else {
@@ -36,20 +53,17 @@ function rideStep(dt, inp, set) { // inp: throttle, brake, steer -1..1; set: hel
     const lim = r.rpm > TW.limit ? 0 : 1; F = r.cut ? 0 : TW.pull(r.rpm) * r.thr * lim * ratio(r.gear) * .87 / TW.wheel; if (w > 1500 && r.thr < .12) F -= (r.rpm / 9000 * 4.4 + .8) * (1 - r.thr / .12) * ratio(r.gear) / TW.wheel; r.load += ((r.cut ? 0 : r.thr) - r.load) * Math.min(1, dt * 14);
     if (r.v < .25 && r.thr < .03) { r.still += dt; if (r.still > .8 && !set.manual) { r.gear = 0; } } else r.still = 0;
   }
-  const hi = (r.air ? .02 : on ? .6 : .66) * TW.mass * 9.81 * .66, over = Math.abs(F) - hi; r.slip += ((over > 0 ? Math.min(.5, over / hi * .9) : 0) - r.slip) * Math.min(1, dt * 8); F = clamp(F, -hi, hi);
-  const slope = r.slope = Math.atan((W.Y(s + .7) - W.Y(s - .7)) / 1.4 * Math.cos(pY)), soft0 = q.woods || q.fk > .3 ? .12 : 1, drag = .37 * r.v * r.v + (r.v > .05 ? 62 + Math.min(rough, 1.5) * 420 * soft0 + Math.abs(r.lean) * 60 : 0), stop = r.air ? 0 : r.brk * .72 * TW.mass * 9.81;
-  let a = (F - drag - TW.mass * 9.81 * Math.sin(slope) * (r.air ? 0 : 1)) / TW.mass; if (r.v < .3 && r.thr < .04) a = 0, r.v *= Math.exp(-dt * 6); a -= r.v > .05 ? stop / TW.mass : 0; r.v = Math.max(0, r.v + a * dt); r.acc += (a - r.acc) * Math.min(1, dt * 10);
-  const ds = r.v * dt; r.x += Math.sin(r.yaw) * ds; r.z -= Math.cos(r.yaw) * ds; r.odo += ds / 1609.34; r.trip += ds / 1609.34;
-  /* edges: rock wall, fence, or a long way down */
-  const s2 = -r.z, X2 = W.X(s2), c = Math.cos(pathYaw(s2)), e2 = (r.x - X2) * c, L = e2 < 0, out = L ? -e2 - hwL : e2 - hwR, drop = on || (L ? q.L : q.R).h[3] < -1, soft = set.auto || set.help > 0 || !drop || L && q.deck > .3, lip = on ? 0 : q.woods ? 2.4 : .32 + 16 * q.fk * ((L ? -1 : 1) === q.fs ? 1 : 0); r.scrape = Math.max(0, r.scrape - dt * 3);
-  if (soft && out > lip) { r.x -= (L ? -1 : 1) * (out - lip) / c; const into = (r.yaw - pY) * (L ? -1 : 1); if (into > 0) { r.yaw -= (L ? -1 : 1) * into * Math.min(1, dt * 9); r.v *= Math.exp(-dt * (.5 + into * 3.5)); r.k *= Math.exp(-dt * 6); r.scrape = Math.min(1, r.scrape + dt * 9 * Math.min(1, r.v / 5)); } }
-  else if (!soft && out > (on ? .38 : q.woods ? 2.6 : .7)) crash(L ? -1 : 1, on && br.type !== 3 ? 2.2 : q.woods || on ? 1.5 : 3.6);
-  /* suspension: about 6 in of travel, sprung near 1.9 Hz; it can leave the ground over crests */
-  const gf = ground(s2 + .66, e2), gr = ground(s2 - .66, e2), g = (gf + gr) / 2, tp = clamp(Math.atan((gf - gr) / 1.32) * .8 + slope * .2 + r.acc * .010, -.6, .6), z = r.y - g, vg = (g - (r.g0 ?? g)) / dt; r.g0 = g; const sag = 9.81 / 142;
-  if (z > sag) { r.vy -= 9.81 * dt; r.air = z > sag + .012 ? r.air + dt : 0; } else { if (r.air > .16) { r.land = Math.min(1, -r.vy / 4); } r.air = 0; r.vy += (-9.81 + 142 * (sag - z) + 11.5 * (clamp(vg, -6, 6) - r.vy)) * dt; }
-  r.y += r.vy * dt; if (r.y < g - .14) { r.y = g - .14; r.vy = Math.max(r.vy, vg); } r.vp += (150 * (tp - r.pit) - 15 * r.vp) * dt; r.pit += r.vp * dt; r.bump += (Math.abs(r.vy - vg) - r.bump) * Math.min(1, dt * 12);
+  const over = Math.abs(F) - hi; r.slip += ((over > 0 ? Math.min(.5, over / hi * .9) : 0) - r.slip) * Math.min(1, dt * 8); return clamp(F, -hi, hi);
 }
-function crash(side, push, tree) { const r = ride; if (r.fall) return; r.fall = .001; r.dead = 0; r.hits = 0; r.tree = !!tree; r.spin = tree ? 1.1 : 1.35; r.y0 = r.y; r.fs = side; const v = tree ? -r.v * .22 : r.v * .8; r.fx = Math.sin(r.yaw) * v + side * push; r.fz = -Math.cos(r.yaw) * v; r.vy = tree ? 1.5 + r.v * .12 : Math.min(r.vy, .6); r.thump = tree ? 1 : 0; onCrash(); }
+/* suspension: about 6 in of travel, sprung near 1.9 Hz; it can leave the ground, and in the air throttle lifts the nose and brake drops it */
+function settle(dt, gf, gr, slope, set) {
+  const r = ride, g = (gf + gr) / 2, up = Math.atan((gf - gr) / 1.32), z = r.y - g, vg = (g - (r.g0 ?? g)) / dt, sag = 9.81 / 142, fly = r.air > .06, tp = fly ? clamp(Math.atan2(r.vy, Math.max(r.v, 4)) * .6 + (r.thr - r.brk) * .26 - .05, -.75, .75) : clamp(up * .8 + slope * .2 + r.acc * .010, -.7, .7); r.g0 = g; const lip = gf - (r.gf0 ?? gf); r.gf0 = gf; if (!fly && lip > .07 && lip < .3 && r.v > 2) { r.vy += Math.min(1.7, .13 * r.v); r.vp += Math.min(1.6, .5 + r.v * .08); r.land = Math.max(r.land || 0, Math.min(.6, .15 + r.v * .04)); r.v *= .97; } // a kerb throws the front up
+  if (z > sag) { r.vy -= 9.81 * dt; r.air = z > sag + .012 ? r.air + dt : 0; if (r.air > .05 && !r.fly) r.fly = [r.x, r.z]; } else { const hit = r.v * Math.sin(clamp(up, -.6, .5)) - r.vy;
+    if (r.air > .16) { r.land = clamp(hit / 5, 0, 1); r.plop = Math.max(.05, hit / 6); const d = r.fly ? Math.hypot(r.x - r.fly[0], r.z - r.fly[1]) : 0; if (!set.auto && set.help < .9 && (hit > 10.5 || r.pit - up < -.62 && hit > 3.5)) { const v = r.v; crash(Math.random() < .5 ? -1 : 1, 0, v < 9); r.why = hit > 10.5 ? 'You landed too hard' : 'You landed on the front wheel'; r.fx = Math.sin(r.yaw) * v * .75; r.fz = -Math.cos(r.yaw) * v * .75; r.vy = 2.2; r.thump = 1; r.fly = null; r.air = 0; return; } if (r.air > .36 && d > 3) onJump(d, r.air); r.v *= 1 - Math.min(.12, Math.max(0, hit - 4) * .02); }
+    r.air = 0; r.fly = null; r.vy += (-9.81 + 142 * (sag - z) + 11.5 * (clamp(vg, -7, 7) - r.vy)) * dt; }
+  r.y += r.vy * dt; if (r.y < g - .14) { r.y = g - .14; r.vy = Math.max(r.vy, clamp(vg, -9, 4.5)); } r.vp += ((fly ? 24 : 150) * (tp - r.pit) - (fly ? 7 : 15) * r.vp) * dt; r.pit += r.vp * dt; r.bump += (Math.min(4, Math.abs(r.vy - vg)) - r.bump) * Math.min(1, dt * 12);
+}
+function crash(side, push, tree) { const r = ride; if (r.fall) return; r.fall = .001; r.why = ''; r.dead = 0; r.hits = 0; r.tree = !!tree; r.spin = tree ? 1.1 : 1.35; r.y0 = r.y; r.fs = side; const v = tree ? -r.v * .22 : r.v * .8; r.fx = Math.sin(r.yaw) * v + side * push; r.fz = -Math.cos(r.yaw) * v; r.vy = tree ? 1.5 + r.v * .12 : Math.min(r.vy, .6); r.thump = tree ? 1 : 0; onCrash(); }
 function shift(d) { const g = clamp(ride.gear + d, 0, 5); if (g === ride.gear) return; ride.gear = g; ride.cut = .19; clunk(); }
 
 /* ---------- cockpit ---------- */
@@ -61,7 +75,7 @@ void main(){ vec3 n=normalize(vN), V=normalize(uCam-vW), a=vK.rgb; float cloth=s
   else a*=.9+.2*n2s(vL.xz*60.+vL.y*40.);
   float sh=shadow(vW,n*.55), ao=vK.a; vec3 c=shade(a*(1.-me*.75),n,vW,ao,sh,vG.x*.5); float F=mix(.04,.85,me)+(1.-mix(.04,.85,me))*pow(1.-max(dot(n,V),0.),5.); vec3 r=reflect(-V,n), e=env(r,1.-vG.x); 
   c+=e*F*mix(vec3(1.),a*1.6,me)*vG.x*mix(ao,1.,.3)*mix(.45+.55*sh,1.,.4); o=vec4(c,1.); }`;
-SH.mirF = `in vec3 vW,vN,vL; in vec4 vK; in vec2 vG; out vec4 o; void main(){ vec3 r=reflect(normalize(vW-uCam),normalize(vN+vL*0.)); vec3 c=env(r,.02); float a=atan(r.x,r.z), h1=-.01+.13*n2s(vec2(a*5.+uCam.z*.002,3.)), h2=-.05+.09*n2s(vec2(a*9.,uCam.z*.01)); vec3 far=mix(uZen*.45+uHor*.35,uHor,.35), gr=(uAmbG*.8+uLight*vec3(.05,.045,.03))*(.45+.9*n2s(vec2(a*26.,r.y*70.+uCam.z*.6))); c=mix(far,c,smoothstep(h1-.008,h1+.008,r.y)); c=mix(gr*vec3(.62,.68,.52),c,smoothstep(h2-.008,h2+.008,r.y)); float w=(.05-r.y)*.55; c=mix(c,(uAmbS*.5+uLight*.10)*vec3(.62,.5,.38),step(r.y,-.02)*smoothstep(w,w*.8,abs(r.x-.02))); o=vec4(c*.82*mix(.12,1.,uDim),1.); }`;
+SH.mirF = `uniform float uTown; in vec3 vW,vN,vL; in vec4 vK; in vec2 vG; out vec4 o; void main(){ vec3 r=reflect(normalize(vW-uCam),normalize(vN+vL*0.)); vec3 c=env(r,.02); float a=atan(r.x,r.z), h1=-.01+.13*n2s(vec2(a*5.+uCam.z*.002,3.)), h2=-.05+.09*n2s(vec2(a*9.,uCam.z*.01)); vec3 far=mix(uZen*.45+uHor*.35,uHor,.35), gr=(uAmbG*.8+uLight*vec3(.05,.045,.03))*(.45+.9*n2s(vec2(a*26.,r.y*70.+uCam.z*.6))); c=mix(far,c,smoothstep(h1-.008,h1+.008,r.y)); c=mix(gr*vec3(.62,.68,.52),c,smoothstep(h2-.008,h2+.008,r.y)); if(uTown>.5){ float b=-.03+.20*n2s(vec2(floor(a*7.+uCam.z*.02)*3.1,9.)); c=mix(env(r,.02),(uAmbS*.5+uLight*.05)*vec3(.55,.5,.47),smoothstep(b+.006,b-.006,r.y)); c=mix(c,(uAmbS*.5+uLight*.06)*vec3(.17,.17,.18),smoothstep(-.03,-.05,r.y)); } float w=(.05-r.y)*.55; c=mix(c,(uAmbS*.5+uLight*.10)*(uTown>.5?vec3(.2,.2,.21):vec3(.62,.5,.38)),step(r.y,-.02)*smoothstep(w,w*.8,abs(r.x-.02))); o=vec4(c*.82*mix(.12,1.,uDim),1.); }`;
 SH.faceV = `in vec2 aUv; out vec2 vU; out vec3 vW,vN; void main(){ vU=aUv; vN=normalize(mat3(modelMatrix)*normal); vW=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 SH.faceF = `in vec2 vU; in vec3 vW,vN; out vec4 o; uniform sampler2D uMap; uniform float uGlow2; void main(){ vec4 t=texture(uMap,vU); vec3 a=t.rgb*t.rgb, n=normalize(vN); float sh=shadow(vW,n*.6); vec3 c=shade(min(a*1.7+.003,vec3(1.)),n,vW,1.,sh,0.); float lamp=smoothstep(.25,.6,max(t.g,t.b)-t.r); c+=a*(uGlow2*vec3(1.,.82,.55)*.55)+a*lamp*2.4; vec3 r=reflect(normalize(vW-uCam),n); c+=env(r,.05)*.045; o=vec4(c,1.); }`;
 SH.headG = `uniform vec4 uHead; uniform vec3 uHeadD; vec3 headL(vec3 w,vec3 n,float wrap){ if(uHead.w<.01) return vec3(0.); vec3 L=uHead.xyz-w; float d=length(L); L/=d; float c=dot(-L,uHeadD); float s=smoothstep(.72,.93,c)*.35+smoothstep(.90,.985,c); return vec3(1.,.84,.60)*uHead.w*s*(max(dot(n,L),0.)*(1.-wrap)+wrap)/(1.+d*d*.012)*smoothstep(1.2,3.,d); }`;
@@ -134,7 +148,7 @@ function buildBike() {
       root.position.set(r.x, r.y + bz, r.z); root.rotation.set(r.pit, -r.yaw, -r.lean, 'YXZ'); shRoot.position.copy(root.position); shRoot.rotation.copy(root.rotation); fork.position.copy(H); shFork.position.copy(H); qa.setFromAxisAngle(axis, -st); fork.quaternion.copy(qa); shFork.quaternion.copy(qa);
       const tw = -r.thr * .62; hands[1].g.rotation.set(-tw * .0, .0 - .54, 0); hands[1].g.rotateX(-r.thr * .34); hands[1].sg.quaternion.copy(hands[1].g.quaternion); levers[1].rotation.y = r.brk * .17; levers[0].rotation.y = -(r.cut > 0 || r.gear === 0 && r.v < 1 ? .2 : 0);
       needle.rotation.z = -ANG(Math.min(84, r.v * 2.23694 * 1.03) + W.n2(t * 9, 3) * Math.min(.7, r.v * .08)); draw(r.odo, r.trip, r.gear === 0 ? 1 : 0, glow.value > .12 ? 1 : 0); root.updateMatrixWorld(true); shRoot.updateMatrixWorld(true);
-      U.uHead.value.set(0, .92, -.62, U.uHead.value.w); vt.set(0, .92, -.62).applyMatrix4(root.matrixWorld); U.uHead.value.x = vt.x; U.uHead.value.y = vt.y; U.uHead.value.z = vt.z; U.uHeadD.value.set(Math.sin(-.0 + st * .8), -.075, -Math.cos(st * .8)).applyQuaternion(root.quaternion).normalize(); }, glow };
+      U.uHead.value.set(0, .92, -.62, U.uHead.value.w); vt.set(0, .92, -.62).applyMatrix4(root.matrixWorld); U.uHead.value.x = vt.x; U.uHead.value.y = vt.y; U.uHead.value.z = vt.z; U.uHeadD.value.set(Math.sin(-.0 + st * .8), -.075, -Math.cos(st * .8)).applyQuaternion(root.quaternion).normalize(); }, glow, parts: [[root, shRoot]] };
 }
 
 /* ---------- engine sound ----------

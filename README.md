@@ -5,6 +5,12 @@ Everything you see is drawn by code: no models or photos. It is meant to be tens
 
 Watch for the wooden **Deep Woods** signs. They mark turn-offs onto narrow forest singletrack that loops back to the ridge.
 
+Plank kickers sit on the straighter stretches of trail. In the air, throttle lifts the front wheel and brake drops it. Your longest jump is kept.
+
+## The city
+
+Pick **Ride the city** on the start screen, press C, use the button in settings, or follow a **City Streets** sign off the trail. It never ends either: steep streets, traffic with working lights, curbs and curb cuts, stairs, ramps over parked cars, construction lots, parks with dirt mounds, parking lots, four-level garages you can ride to the roof, and shops you can enter through the glass. Puddles mirror the street, ripple and splash, and have less grip.
+
 **Play:** open `index.html`. It is one self-contained file.
 
 ## Controls
@@ -18,7 +24,7 @@ Watch for the wooden **Deep Woods** signs. They mark turn-offs onto narrow fores
 | Look around | Drag the view | Drag, or click to capture the mouse | Right stick |
 | Ride for me | In settings | R | Y / Triangle |
 
-The gear icon (or Esc) opens settings and pauses the ride. It also holds Ride for me, Next scene, Golden hour, Sound and Fullscreen. Shortcuts: R, N, G, M, F.
+The gear icon (or Esc) opens settings and pauses the ride. It also holds Ride for me, Next scene, Golden hour, Sound and Fullscreen. Shortcuts: R, N, C, G, M, F.
 
 ## View modes
 
@@ -37,6 +43,7 @@ Change the files in `src/`, then run `python3 src/build.py --bump` to rebuild `i
 - `world.js` terrain, scenes, scatter (runs in a worker)
 - `shaders.js` sky, water, mist, materials, lens
 - `bike.js` TW200 cockpit, physics, engine sound
+- `city.js` city blocks, traffic, water, glass and city riding
 - `main.js` streaming, camera, rendering, controls
 
 Uses [three.js](https://threejs.org) r160 (MIT licence), included in the file.

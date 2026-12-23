@@ -235,9 +235,18 @@ float shoreX(float z){ return texture(uPathX,vec2((-z-uS0)/1024.,.5)).x; }
 vec3 air(vec3 c,vec3 dir,float dist,float y){ float b=.0042, h0=uCam.y+60.; float f=uHaze*dist*exp(-b*max(0.,h0))*(abs(dir.y)>1e-4?(1.-exp(-clamp(dist*dir.y*b,-8.,30.)))/(dist*dir.y*b):1.); 
   vec3 ext=exp(-f*vec3(.72,.95,1.28)*1.25); vec3 hz=skyBase(normalize(vec3(dir.x,max(dir.y*.4,.02),dir.z))); return c*ext+hz*(1.-ext)*.96; }
 vec3 waterN(vec2 p,float dist,float amp){ vec2 e=vec2(.35,0.); float t=uTime; vec2 n=vec2(0.); float a=1.,f=.16; mat2 m=mat2(.8,.6,-.6,.8); for(int i=0;i<5;i++){ float fo=exp(-dist*f*.0026); vec2 q=p*f+t*vec2(.32,.21)*(1.+float(i)*.5); float c=n2s(q); n+=a*fo*vec2(c-n2s(q+e.xy),c-n2s(q+e.yx)); p=m*p; f*=2.15; a*=.86; } return normalize(vec3(n.x*amp,1.,n.y*amp)); }
+uniform float uTown,uLamp; uniform vec4 uRip[20];
+vec2 rings(vec2 p){ vec2 s=vec2(0.); for(int i=0;i<20;i++){ vec4 R=uRip[i]; float t=uTime-R.z; if(t>3.2||t<0.||R.w<=0.) continue; vec2 e=p-R.xy; float l=length(e)+1e-3, x=l-.06-t*1.05, w=exp(-x*x*mix(60.,9.,min(1.,t*.8))); if(w<.01) continue; s+=e/l*cos(x*mix(34.,17.,min(1.,t*.7)))*w*exp(-t*1.25)*R.w/(1.+l*.7); } return s; }
+vec3 townSky(vec3 r){ vec3 c=clouds(r,skyBase(r)); float a=atan(r.x,r.z), h=.16+.34*n2s(vec2(floor(a*9.)*3.7,5.)); return mix(c,uAmbS*.46+uLight*.05+vec3(1.,.62,.3)*uLamp*.10*step(.6,n2s(vec2(a*60.,r.y*70.))),smoothstep(h+.03,h-.03,r.y)); }
+vec3 wetStreet(vec3 c,vec3 rel,vec3 dir,float dist,float g,vec3 nn){ vec3 p=uCam+rel; float still=smoothstep(.40,.75,g), fd=1.-smoothstep(18.,70.,dist);
+  vec2 k=still*(rings(p.xz)*.55+(vec2(n2s(p.xz*1.7+uTime*.35),n2s(p.xz*1.7-uTime*.3+37.))-.5)*.022*fd)+(1.-still)*(vec2(n2s(p.xz*7.),n2s(p.xz*7.+50.))-.5)*.10*fd;
+  vec3 n=normalize(nn+vec3(k.x,0.,k.y)), r=reflect(dir,n); r.y=max(r.y,.012); r=normalize(r); vec3 rc=townSky(r);
+  if(uSSR>.5){ vec3 q=p; float st=.16+dist*.035; for(int i=0;i<28;i++){ if(uSSR<.8&&i>14) break; vec3 q0=q; q+=r*st; vec4 s=uVP*vec4(q-uCam,1.); if(s.w<.3) break; vec2 su=s.xy/s.w*.5+.5; if(any(lessThan(su,vec2(0.)))||any(greaterThan(su,vec2(1.)))) break; float sd=texture(uDepth,su).r;
+      if(sd<1.){ float zq=zview(sd); if(zq>1.5&&zq<s.w-.03-.004*s.w&&zq>s.w-st*1.7-.5){ vec3 a=q0,b=q; for(int j=0;j<5;j++){ vec3 m=(a+b)*.5; vec4 t=uVP*vec4(m-uCam,1.); vec2 mu=t.xy/t.w*.5+.5; float z=zview(texture(uDepth,mu).r); if(z<t.w-.02) { b=m; su=mu; } else a=m; } vec2 e=smoothstep(vec2(0.),vec2(.07),su)*smoothstep(vec2(1.),vec2(.93),su); rc=mix(rc,min(texture(uScene,su).rgb,vec3(14.)),e.x*e.y); break; } } st*=uSSR<.8?1.42:1.19; } }
+  float ct=max(dot(-dir,n),0.), F=.035+.965*pow(1.-ct,4.2), sp=pow(max(dot(reflect(dir,n),uLightDir),0.),900.)*3.; vec3 base=c*mix(1.,.72,still); return mix(base,rc,clamp(F*mix(g*.95,1.,still),0.,1.))+uLight*sp*still; }
 void main(){
-  float d=texture(uDepth,vUv).r; vec3 dir=ray(vUv), c; float dist; bool sky=d>=1.; vec3 rel=relPos(vUv,d); 
-  if(sky){ c=skyFull(dir); dist=9e3; } else { c=texture(uScene,vUv).rgb; dist=length(rel); }
+  float d=texture(uDepth,vUv).r; vec3 dir=ray(vUv), c; float dist; bool sky=d>=1.; vec3 rel=relPos(vUv,d); vec3 nG=cross(dFdx(rel),dFdy(rel));
+  if(sky){ c=skyFull(dir); dist=9e3; } else { vec4 sc=texture(uScene,vUv); c=sc.rgb; dist=length(rel); if(uTown>.5&&sc.a>1.03){ nG=normalize(nG+vec3(0.,1e-9,0.)); if(nG.y<0.) nG=-nG; if(!(nG.y>.93)) nG=vec3(0.,1.,0.); nG=normalize(mix(nG,vec3(0.,1.,0.),smoothstep(25.,70.,dist))); c=wetStreet(c,rel,dir,dist,min(sc.a-1.,1.),nG); } }
   bool wat=false;
   if(uWatT>.5&&dir.y<-.0004){ float tw=(uWatY-uCam.y)/dir.y; if(tw>0.&&tw<dist){ wat=true; vec3 p=uCam+dir*tw; float dep=sky?60.:max(0.,uWatY-(uCam.y+rel.y));
       float T=uWatT, amp=T<1.5?2.3:T<2.5?2.6:.55; vec3 n=waterN(p.xz*(T<1.5?1.:T<2.5?1.7:2.2),tw,amp);

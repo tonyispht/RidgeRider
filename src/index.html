@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Ridge Rider</title>
-<meta name="claude:search" content="Ridge Rider is an endless, procedurally generated motorcycle ride seen through the rider's eyes on a Yamaha TW200 dual sport. Bars, gloves and a working speedometer are in view, with real gearing, lean steering and suspension. The mood is tense: heartbeat, gusts, cliff edges and long falls, with miles and falls counted, and turn-offs into deep-woods singletrack. The trail crosses sea cliffs, plank bridges over clouds, a gorge, a fjord, golden larches and snow. An intense first-person riding simulator for phone, keyboard or gamepad.">
+<meta name="claude:search" content="Ridge Rider is an endless, procedurally generated motorcycle ride seen through the rider's eyes on a Yamaha TW200 dual sport. Bars, gloves and a working speedometer are in view, with real gearing, lean steering and suspension. The mood is tense: heartbeat, gusts, cliff edges and long falls, with miles and falls counted, and turn-offs into deep-woods singletrack. An endless city has steep hills, traffic, curbs, stairs, ramps, puddles that splash and mirror the lights, a parking garage to climb and shop windows to smash through. The trail crosses sea cliffs, plank bridges over clouds, a gorge, a fjord, golden larches and snow. An intense first-person riding simulator for phone, keyboard or gamepad.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Italiana&display=swap">
 <style>
@@ -19,9 +19,9 @@ button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-c
 #start.off{opacity:0;pointer-events:none}
 h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shadow:0 2px 40px #0006}
 #start p{margin:0;max-width:34ch;font-size:18px;text-shadow:0 1px 12px #000a}
-#go{margin-top:8px;min-height:54px;padding:0 34px;border-radius:27px;background:var(--ink);color:#2a1a10;font-weight:600;font-size:17px;transition:background .3s}
+#goC[hidden]{display:none}.gos{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}#go,#goC{min-height:54px;padding:0 34px;border-radius:27px;background:var(--ink);color:#2a1a10;font-weight:600;font-size:17px;transition:background .3s}
 #start .ver{font-size:14px;font-weight:500}#fresh{min-height:44px;padding:0 20px;border-radius:22px;border:1.5px solid var(--sun);color:var(--sun);font-weight:600;background:#120c08a0}
-#go:hover{background:var(--sun)}#go[disabled]{background:#fff3;color:var(--ink);cursor:default}
+#go:hover,#goC:hover{background:var(--sun)}#go[disabled]{background:#fff3;color:var(--ink);cursor:default}
 #title{position:fixed;left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));right:20px;bottom:calc(104px + env(safe-area-inset-bottom));font:400 clamp(30px,5.4vw,60px)/1.05 Italiana,Georgia,serif;text-shadow:0 1px 26px #000a;opacity:0;transform:translateY(8px);transition:opacity 1.8s,transform 2.4s;pointer-events:none}
 #title.on{opacity:1;transform:none}#title small{display:block;margin-top:6px;font:500 15px/1.4 Figtree,sans-serif;color:var(--dim)}
 #bSet{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#1b151266;opacity:.75;transition:opacity .4s,background .3s}#bSet:hover,#bSet[aria-expanded=true]{opacity:1;background:#1b1512e0}#bSet[hidden]{display:none}
@@ -51,8 +51,8 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
 <div id="title" aria-live="polite"></div>
 <div id="start">
   <h1>Ridge Rider</h1>
-  <p id="msg">A TW200, a trail with no end, and a very long way down.</p>
-  <button id="go" disabled>Warming up</button>
+  <p id="msg">A TW200, a trail with no end, a very long way down, and a city to tear through.</p>
+  <div class="gos"><button id="go" disabled>Warming up</button><button id="goC" hidden disabled>Ride the city</button></div>
   <p class="ver">Version <span class="vn">{{VERSION}}</span>, {{DATE}}</p>
   <button id="fresh" hidden></button>
 </div>
@@ -65,10 +65,11 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
   <div class="acts">
     <button id="bAuto" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5l4-6h5l3 6M10 10.5l4 6M15 10.5l-1.5-4H11"/></svg>Ride for me</button>
     <button id="bNext"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 2-3 6 7z"/><path d="M15 4h5v5M20 4l-5 5"/></svg>Next scene</button>
+    <button id="bCity"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l5-3v14M10 20V4l8 3v13M13 9h2M13 13h2M13 17h2"/></svg><span id="cityL">Go to the city</span></button>
     <button id="bSun"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 5v4M4.5 9.5L7 12M19.5 9.5L17 12"/></svg>Golden hour</button>
     <button id="bSnd" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>Sound</button>
     <button id="bFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Fullscreen</button>
-    <button id="bBack" class="main">Back to riding</button>
+    <button id="bBack" class="main" style="grid-column:1/-1">Back to riding</button>
   </div>
   <label for="oView">View mode<select id="oView"><option value="normal">Normal</option><option value="ghost">Ghost</option><option value="neon">Neon</option><option value="sepia">Sepia film</option><option value="trip">Psychedelic</option><option value="noir">Black and white</option><option value="comic">Comic book</option><option value="night">Night vision</option><option value="heat">Thermal</option><option value="retro">Retro pixels</option></select></label>
   <label class="t" for="oDeath">Ghost view when you fall<input id="oDeath" type="checkbox"></label>
@@ -98,7 +99,7 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
   </div>
   <button class="b" id="oZero">Reset miles and falls</button>
   <button class="b" id="oNew">Generate a new trail</button>
-  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, V view mode, R ride for me, N next scene, G golden hour, Esc settings. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
+  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, V view mode, R ride for me, N next scene, C city or mountains, G golden hour, Esc settings. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift. In the air, throttle lifts the front wheel and brake drops it.</p>
   <p>Ridge Rider version {{VERSION}}, {{DATE}}</p>
 </div>
 <!--CODE-->
