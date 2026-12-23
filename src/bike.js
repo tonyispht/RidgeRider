@@ -151,6 +151,9 @@ function exhaustLoop(rpm, load, sr) {
   for (let i = 0; i < x.length; i++) { const d = dl[i % D0]; lp += (d - lp) * .55; let y = x[i] - .56 * lp; dl[i % D0] = y; for (const q of fs) y = q(y); y = Math.tanh(y * .85); if (i >= len) { out[i - len] = y; sum += y * y; } }
   const g = .2 / Math.sqrt(sum / len); for (let i = 0; i < len; i++) out[i] = clamp(out[i] * g, -.98, .98); return out;
 }
+/* The real thing: single firings cut from one TW200 recording, sorted by revs and by throttle on (1) or off (0),
+   and joined into steady loops inside audio/tw200.mp3 as [rpm, throttle, start, length in seconds]. */
+const TWLOOPS = [[1650, 1, 0.12, 1.163537], [1650, 0, 1.52354, 1.163537], [2350, 1, 2.92707, 1.174512], [2350, 0, 4.34159, 1.174512], [3500, 1, 5.7561, 1.165714], [3500, 0, 7.16181, 1.165714], [4600, 1, 8.56753, 1.147392], [4600, 0, 9.95492, 1.147392], [5700, 1, 11.34231, 1.15737], [5700, 0, 12.73968, 1.15737], [6900, 1, 14.13705, 1.147891], [6900, 0, 15.52494, 1.147891]];
 function steadyLoop(buf) { // find the steadiest stretch of a real recording and measure its firing rate
   const sr = buf.sampleRate, d = buf.getChannelData(0), hop = 512, n = d.length / hop | 0, e = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < hop; j++) s += d[i * hop + j] ** 2; e.push(Math.sqrt(s / hop)); } const w = Math.min(n - 1, Math.round(Math.min(2.4, buf.duration * .8) * sr / hop)); if (w < 20) return null; const pk = Math.max(...e); let best = 1e9, bi = 0;
   for (let i = 0; i + w <= n; i += 4) { let m = 0, v = 0; for (let j = i; j < i + w; j++) m += e[j]; m /= w; for (let j = i; j < i + w; j++) v += Math.abs(e[j] - m); const q = v / w / (m + 1e-6) + (m < pk * .15 ? 5 : 0); if (q < best) { best = q; bi = i; } }

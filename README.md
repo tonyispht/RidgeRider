@@ -23,17 +23,18 @@ The gear icon (or Esc) opens settings and pauses the ride. It also holds Ride fo
 ## The bike
 
 Primary 73/22, final drive 50/14, gears 34/12, 34/19, 29/22, 26/25 and 23/28, as in the Yamaha manual.
-The engine blends a recording of a Yamaha Ténéré 250, a similar air-cooled single, with an exhaust model in `src/bike.js`.
+The engine is a real TW200 exhaust recording. Each firing was cut out, sorted by revs and throttle, and rebuilt into loops that follow the bike's rpm.
 Settings can load your own exhaust recording, which follows the revs and stays in your browser.
 
 ## Sound credits
 
-All recordings are Creative Commons 0 (public domain) from Freesound:
+The TW200 exhaust recording was supplied by the project owner.
+
+The others are Creative Commons 0 (public domain) from Freesound:
 
 - Screams: 675811 and 675812 by craigsmith (USC Sunset Editorial archive)
 - Gasps: 344407 and 344417 by jawbutch, 509880 by slamaxu, 271245 by bertiehs
 - Breathing: 554307 by casiba842
-- Yamaha Ténéré 250: 510230 and 510231 by Singular_Estudio
 
 ## Editing
 
