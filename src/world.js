@@ -215,7 +215,7 @@ if (typeof document === 'undefined' && typeof WorkerGlobalScope !== 'undefined' 
     const rows = []; for (let r = -1; r <= nr; r++) { const q = W.row(s0 + r * sp.len / sp.rows); q.lod = level; rows.push(q); }
     for (const U of parts) {
       const nc = U.length, R = nr + 2, C = nc, pos = new Float32Array((R) * (C) * 3), tt = new Float32Array(R * C);
-      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { W.surf(U[c], rows[r], o); const i = r * C + c; pos[i * 3] = o[0] - ox; pos[i * 3 + 1] = o[1]; pos[i * 3 + 2] = o[2] - oz; tt[i] = o[3]; }
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { W.surf(U[c], rows[r], o); const i = r * C + c, tuck = level === 3 && Math.abs(U[c]) < 6.12 ? 4 * (6.12 - Math.abs(U[c])) / .22 : 0; pos[i * 3] = o[0] - ox; pos[i * 3 + 1] = o[1] - tuck; pos[i * 3 + 2] = o[2] - oz; tt[i] = o[3]; }
       const N = nr * nc, sk = 2 * nc + 2 * nr, P = new Float32Array((N + sk) * 3), Nn = new Float32Array((N + sk) * 3), M = new Float32Array((N + sk) * 2),
         c0 = new Uint8Array((N + sk) * 4), c1 = new Uint8Array((N + sk) * 4), c2 = new Uint8Array((N + sk) * 4);
       const at = (r, c) => ((r + 1) * C + Math.max(0, Math.min(C - 1, c))) * 3;

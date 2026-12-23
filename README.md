@@ -20,6 +20,10 @@ Watch for the wooden **Deep Woods** signs. They mark turn-offs onto narrow fores
 
 The gear icon (or Esc) opens settings and pauses the ride. It also holds Ride for me, Next scene, Golden hour, Sound and Fullscreen. Shortcuts: R, N, G, M, F.
 
+## View modes
+
+Normal, Ghost, Neon, Sepia film, Psychedelic, Black and white, Comic book, Night vision, Thermal and Retro pixels. Pick one in settings, or press V (X / Square on a gamepad) to cycle. Ghost lights up only what is moving, so the world goes dark when you stop. The game also cuts to it when you fall, unless you turn that off.
+
 ## The bike
 
 Primary 73/22, final drive 50/14, gears 34/12, 34/19, 29/22, 26/25 and 23/28, as in the Yamaha manual.

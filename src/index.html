@@ -70,6 +70,8 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
     <button id="bFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Fullscreen</button>
     <button id="bBack" class="main">Back to riding</button>
   </div>
+  <label for="oView">View mode<select id="oView"><option value="normal">Normal</option><option value="ghost">Ghost</option><option value="neon">Neon</option><option value="sepia">Sepia film</option><option value="trip">Psychedelic</option><option value="noir">Black and white</option><option value="comic">Comic book</option><option value="night">Night vision</option><option value="heat">Thermal</option><option value="retro">Retro pixels</option></select></label>
+  <label class="t" for="oDeath">Ghost view when you fall<input id="oDeath" type="checkbox"></label>
   <label for="oTime">Time of day<input id="oTime" type="range" min="0" max="1" step="0.001"></label>
   <label class="t" for="oFlow">Let time pass<input id="oFlow" type="checkbox" checked></label>
   <label class="t" for="oInv">Reverse look direction<input id="oInv" type="checkbox"></label>
@@ -96,7 +98,7 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
   </div>
   <button class="b" id="oZero">Reset miles and falls</button>
   <button class="b" id="oNew">Generate a new trail</button>
-  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, R ride for me, N next scene, G golden hour, Esc settings. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
+  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, V view mode, R ride for me, N next scene, G golden hour, Esc settings. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
   <p>Ridge Rider version {{VERSION}}, {{DATE}}</p>
 </div>
 <!--CODE-->
