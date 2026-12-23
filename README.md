@@ -37,7 +37,7 @@ All recordings are Creative Commons 0 (public domain) from Freesound:
 
 ## Editing
 
-Change the files in `src/`, then run `python3 src/build.py` to rebuild `index.html`.
+Change the files in `src/`, then run `python3 src/build.py --bump` to rebuild `index.html` with the next version number. The version shows on the start screen and in settings.
 
 - `world.js` terrain, scenes, scatter (runs in a worker)
 - `shaders.js` sky, water, mist, materials, lens

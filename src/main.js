@@ -387,6 +387,8 @@ hold('padT', null, (x, y) => { const v = clamp(-y / 120, -1, 1); pad.thr = Math.
 canvas.addEventListener('pointerdown', e => { wake(); if (!$('panel').hidden) { act.set(); return; } drag = { x: e.clientX, y: e.clientY, id: e.pointerId, m: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch { } });
 addEventListener('pointermove', e => { if (document.pointerLockElement) { turn(e.movementX, e.movementY, .0022); return; } if (e.pointerType === 'mouse') wake(); if (drag && drag.id === e.pointerId) { const x = e.clientX - drag.x, y = e.clientY - drag.y; drag.m += Math.abs(x) + Math.abs(y); turn(x, y, .0042); drag.x = e.clientX; drag.y = e.clientY; } });
 addEventListener('pointerup', e => { if (drag && drag.id === e.pointerId) { if (drag.m < 5 && e.pointerType === 'mouse' && started) { try { canvas.requestPointerLock()?.catch?.(() => { }); } catch { } } drag = null; } }); addEventListener('pointercancel', () => drag = null); addEventListener('contextmenu', e => { if (e.target === canvas || e.target.closest?.('.pad')) e.preventDefault(); });
+/* the GitHub copy checks whether a newer version is out, past any browser cache */
+if (/github\.io$/.test(location.hostname)) fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(); if (/^[\d.]+$/.test(v) && v !== VERSION) { const b = $('fresh'); b.textContent = `Version ${v} is out. Tap to load it`; b.hidden = false; b.onclick = () => location.replace(location.pathname + '?v=' + v); } }).catch(() => { });
 window.claude?.hot?.snapshot?.(() => ({ seed, s: -ride.z, tod }));
 
 shadowMaps(); boot(); placeRider(hot.s > 0 ? hot.s : 30); resize(true); mineUI();

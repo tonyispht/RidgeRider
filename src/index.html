@@ -20,6 +20,7 @@ button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-c
 h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shadow:0 2px 40px #0006}
 #start p{margin:0;max-width:34ch;font-size:18px;text-shadow:0 1px 12px #000a}
 #go{margin-top:8px;min-height:54px;padding:0 34px;border-radius:27px;background:var(--ink);color:#2a1a10;font-weight:600;font-size:17px;transition:background .3s}
+#start .ver{font-size:14px;font-weight:500}#fresh{min-height:44px;padding:0 20px;border-radius:22px;border:1.5px solid var(--sun);color:var(--sun);font-weight:600;background:#120c08a0}
 #go:hover{background:var(--sun)}#go[disabled]{background:#fff3;color:var(--ink);cursor:default}
 #title{position:fixed;left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));right:20px;bottom:calc(104px + env(safe-area-inset-bottom));font:400 clamp(30px,5.4vw,60px)/1.05 Italiana,Georgia,serif;text-shadow:0 1px 26px #000a;opacity:0;transform:translateY(8px);transition:opacity 1.8s,transform 2.4s;pointer-events:none}
 #title.on{opacity:1;transform:none}#title small{display:block;margin-top:6px;font:500 15px/1.4 Figtree,sans-serif;color:var(--dim)}
@@ -54,6 +55,8 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
   <h1>Ridge Rider</h1>
   <p id="msg">A TW200, a trail with no end, and a very long way down.</p>
   <button id="go" disabled>Warming up</button>
+  <p class="ver">Version <span class="vn">{{VERSION}}</span>, {{DATE}}</p>
+  <button id="fresh" hidden></button>
 </div>
 <div id="hud"><span id="hudA"></span><small id="hudB"></small></div>
 <div id="padS" class="pad" aria-label="Steer: drag left or right"><i id="knob"></i><b>Steer</b></div>
@@ -95,6 +98,7 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
   <button class="b" id="oZero">Reset miles and falls</button>
   <button class="b" id="oNew">Generate a new trail</button>
   <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, R ride for me, N next scene, G golden hour, H hide. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
+  <p>Ridge Rider version {{VERSION}}, {{DATE}}</p>
 </div>
 <!--CODE-->
 <script>
