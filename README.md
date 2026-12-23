@@ -16,9 +16,9 @@ Watch for the wooden **Deep Woods** signs. They mark turn-offs onto narrow fores
 | Steer | Drag on the left pad | A / D | Left stick |
 | Shift (manual) | + / − | E / Q | Bumpers |
 | Look around | Drag the view | Drag, or click to capture the mouse | Right stick |
-| Ride for me | Motorcycle button | R | Y / Triangle |
+| Ride for me | In settings | R | Y / Triangle |
 
-N next scene, G golden hour, M sound, F fullscreen, H hide the controls.
+The gear icon (or Esc) opens settings and pauses the ride. It also holds Ride for me, Next scene, Golden hour, Sound and Fullscreen. Shortcuts: R, N, G, M, F.
 
 ## The bike
 

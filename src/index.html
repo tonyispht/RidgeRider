@@ -24,12 +24,11 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
 #go:hover{background:var(--sun)}#go[disabled]{background:#fff3;color:var(--ink);cursor:default}
 #title{position:fixed;left:max(clamp(20px,5vw,64px),env(safe-area-inset-left));right:20px;bottom:calc(104px + env(safe-area-inset-bottom));font:400 clamp(30px,5.4vw,60px)/1.05 Italiana,Georgia,serif;text-shadow:0 1px 26px #000a;opacity:0;transform:translateY(8px);transition:opacity 1.8s,transform 2.4s;pointer-events:none}
 #title.on{opacity:1;transform:none}#title small{display:block;margin-top:6px;font:500 15px/1.4 Figtree,sans-serif;color:var(--dim)}
-#bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:30px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .7s}
-#bar button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
-#bar button:hover,#bar button[aria-pressed=true]{background:#ffffff24}
-#bar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.quiet #bar,.quiet #panel{opacity:0;pointer-events:none}.quiet{cursor:none}
-#panel{position:fixed;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 150px);overflow:auto;padding:18px 20px 20px;border-radius:20px;background:#1b1512e8;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:opacity .4s}
+#bSet{position:fixed;z-index:4;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#1b151266;opacity:.75;transition:opacity .4s,background .3s}#bSet:hover,#bSet[aria-expanded=true]{opacity:1;background:#1b1512e0}#bSet[hidden]{display:none}
+#bSet svg,.acts svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.acts button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 12px;border-radius:14px;background:#ffffff14;font-weight:500;font-size:15px;text-align:left}.acts button:hover{background:#ffffff26}.acts button[aria-pressed=true]{background:#ffc37a33;box-shadow:inset 0 0 0 1.5px var(--sun)}.acts .main{justify-content:center;background:var(--ink);color:#2a1a10;font-weight:600}.acts .main:hover{background:var(--sun)}
+.quiet{cursor:none}
+#panel{position:fixed;z-index:3;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 58px);width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 86px - env(safe-area-inset-bottom));overflow:auto;padding:18px 20px 20px;border-radius:20px;background:#1b1512e8;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:opacity .4s}
 #panel label{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px;min-height:44px}
 #panel label.t{grid-template-columns:1fr 24px}
 #panel input[type=range]{width:100%;accent-color:var(--sun);height:28px}
@@ -43,8 +42,7 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
 #padS{left:max(14px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:min(168px,42vw);height:112px;border-radius:56px;background:#1b151240;border:1.5px solid #fff6ea55}#padS b{left:0;right:0;bottom:10px;text-align:center}#knob{position:absolute;left:50%;top:18px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:#fff6ea40;border:1.5px solid #fff6ea99}
 #padT{right:max(14px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:84px;height:232px;border-radius:42px;background:#1b151240;border:1.5px solid #fff6ea55;overflow:hidden}#padT span{position:absolute;left:0;right:0}#padT .t{top:0;height:62%}#padT .k{bottom:0;height:38%;border-top:1.5px solid #fff6ea55}#padT i{height:100%;transform:scaleY(0)}#thrF{background:#ffc37a90;transform-origin:bottom}#brkF{background:#e0503c90;transform-origin:top}#padT b{left:0;right:0;text-align:center;top:43%}#padT b:last-child{top:74%}
 .on.touch.manual #gear{display:grid;gap:10px;right:calc(112px + env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom))}#gear button{width:56px;height:56px;border-radius:50%;background:#1b151270;border:1.5px solid #fff6ea66;font-size:28px;line-height:1}
-.touch #bar{bottom:auto;top:calc(68px + env(safe-area-inset-top))}.touch #title{bottom:auto;top:calc(136px + env(safe-area-inset-top))}.touch #panel{bottom:auto;top:calc(130px + env(safe-area-inset-top))}
-@media(max-width:420px){#bar button{width:42px;height:46px}}
+.touch #title{bottom:auto;top:calc(84px + env(safe-area-inset-top))}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
 </head>
@@ -62,15 +60,16 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
 <div id="padS" class="pad" aria-label="Steer: drag left or right"><i id="knob"></i><b>Steer</b></div>
 <div id="padT" class="pad" aria-label="Throttle: drag up. Brake: drag down"><span class="t"><i id="thrF"></i></span><span class="k"><i id="brkF"></i></span><b>Throttle</b><b>Brake</b></div>
 <div id="gear"><button id="gUp" aria-label="Shift up">+</button><button id="gDn" aria-label="Shift down">&minus;</button></div>
-<div id="bar" hidden>
-  <button id="bAuto" aria-label="Ride for me" aria-pressed="false" title="Ride for me (R)"><svg viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5l4-6h5l3 6M10 10.5l4 6M15 10.5l-1.5-4H11"/></svg></button>
-  <button id="bNext" aria-label="Next scene" title="Next scene (N)"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 2-3 6 7z"/><path d="M15 4h5v5M20 4l-5 5"/></svg></button>
-  <button id="bSun" aria-label="Jump to golden hour" title="Jump to the next sunrise or sunset (G)"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 5v4M4.5 9.5L7 12M19.5 9.5L17 12"/></svg></button>
-  <button id="bSnd" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
-  <button id="bFull" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button id="bSet" aria-label="Settings" aria-expanded="false" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
-</div>
+<button id="bSet" hidden aria-label="Settings" aria-expanded="false" title="Settings (Esc)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-2.88 1.2V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-2.9-1.2l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00-1.2-2.88H3a2 2 0 110-4h.09a1.7 1.7 0 001.2-2.9l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 002.88-1.2V3a2 2 0 114 0v.09a1.7 1.7 0 002.88 1.2l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 001.2 2.88H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/></svg></button>
 <div id="panel" hidden>
+  <div class="acts">
+    <button id="bAuto" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5l4-6h5l3 6M10 10.5l4 6M15 10.5l-1.5-4H11"/></svg>Ride for me</button>
+    <button id="bNext"><svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 2-3 6 7z"/><path d="M15 4h5v5M20 4l-5 5"/></svg>Next scene</button>
+    <button id="bSun"><svg viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 5v4M4.5 9.5L7 12M19.5 9.5L17 12"/></svg>Golden hour</button>
+    <button id="bSnd" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>Sound</button>
+    <button id="bFull"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Fullscreen</button>
+    <button id="bBack" class="main">Back to riding</button>
+  </div>
   <label for="oTime">Time of day<input id="oTime" type="range" min="0" max="1" step="0.001"></label>
   <label class="t" for="oFlow">Let time pass<input id="oFlow" type="checkbox" checked></label>
   <label class="t" for="oInv">Reverse look direction<input id="oInv" type="checkbox"></label>
@@ -97,7 +96,7 @@ h1{margin:0;font:400 clamp(64px,15vw,168px)/.92 Italiana,Georgia,serif;text-shad
   </div>
   <button class="b" id="oZero">Reset miles and falls</button>
   <button class="b" id="oNew">Generate a new trail</button>
-  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, R ride for me, N next scene, G golden hour, H hide. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
+  <p>Keyboard: W throttle, S brake, A and D steer, Q and E shift, R ride for me, N next scene, G golden hour, Esc settings. Gamepad: triggers for throttle and brake, left stick steers, bumpers shift.</p>
   <p>Ridge Rider version {{VERSION}}, {{DATE}}</p>
 </div>
 <!--CODE-->
